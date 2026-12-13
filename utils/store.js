@@ -4,7 +4,7 @@
  */
 const seed = require('./seed')
 
-const SEED_VERSION = 2
+const SEED_VERSION = 3
 
 const KEY = {
   cat: 'dst_categories',
@@ -57,27 +57,35 @@ function init () {
 
 function migrate () {
   const settings = read(KEY.settings, { vibrate: true, guideSeen: false })
-  if ((settings.seedVersion || 1) >= SEED_VERSION) return
+  const from = settings.seedVersion || 1
+  if (from >= SEED_VERSION) return
 
   // v2：下线「环境因素 / 紧急情况」两个分类
-  const dropCats = ['c_env', 'c_emerg']
-  const cats = getCategories().filter(function (c) { return dropCats.indexOf(c.id) === -1 })
-  write(KEY.cat, cats)
-  write(KEY.scene, getScenesAll().filter(function (s) { return dropCats.indexOf(s.catId) === -1 }))
+  if (from < 2) {
+    const dropCats = ['c_env', 'c_emerg']
+    const cats = getCategories().filter(function (c) { return dropCats.indexOf(c.id) === -1 })
+    write(KEY.cat, cats)
+    write(KEY.scene, getScenesAll().filter(function (s) { return dropCats.indexOf(s.catId) === -1 }))
+  }
 
-  // v2：为内置手语场景补入答案（只填空的，不动用户已写的内容）
-  const seedMap = {}
-  seed.SCENES.forEach(function (s) { seedMap[s.id] = s })
-  const scenes = getScenesAll().map(function (s) {
-    if (!s.answer && seedMap[s.id] && seedMap[s.id].answer) {
-      return Object.assign({}, s, { answer: seedMap[s.id].answer, draft: true })
-    }
-    return s
-  })
-  write(KEY.scene, scenes)
+  // v2 / v3：为内置场景补入答案（只填空的，绝不动用户已写的内容）
+  if (from < 3) fillAnswers()
 
   settings.seedVersion = SEED_VERSION
   write(KEY.settings, settings)
+}
+
+// 把 seed 里新增的答案补进本地存储里还空着的内置场景
+function fillAnswers () {
+  const seedMap = {}
+  seed.SCENES.forEach(function (s) { seedMap[s.id] = s })
+  const scenes = getScenesAll().map(function (s) {
+    const src = seedMap[s.id]
+    if (!src || !src.answer) return s
+    if (s.answer) return s
+    return Object.assign({}, s, { answer: src.answer, draft: true })
+  })
+  write(KEY.scene, scenes)
 }
 
 /* ---------------- 分类 ---------------- */
