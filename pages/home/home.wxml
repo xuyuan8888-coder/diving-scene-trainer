@@ -64,11 +64,12 @@
         <text class="foot-ico">✎</text>
         <text>内容管理</text>
       </view>
-      <view class="foot-btn ghost" hover-class="foot-btn-hover" bindtap="showDisclaimer">
-        <text class="foot-ico">i</text>
-        <text>使用说明</text>
+      <view class="foot-links">
+        <text class="foot-link" hover-class="foot-link-hover" bindtap="showDisclaimer">使用说明</text>
+        <text class="foot-sep">·</text>
+        <text class="foot-link" hover-class="foot-link-hover" bindtap="goAbout">关于</text>
       </view>
-      <view class="foot-note">仅用于陆地认知训练，不替代正式课程与教练指导</view>
+      <view class="foot-note">仅用于陆地认知复习，不替代正式课程与教练指导</view>
     </view>
     <view style="height: {{safeBottom + 40}}px;"></view>
   </view>

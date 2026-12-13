@@ -4,7 +4,8 @@
     "pages/train/train",
     "pages/manage/manage",
     "pages/category/category",
-    "pages/edit/edit"
+    "pages/edit/edit",
+    "pages/about/about"
   ],
   "window": {
     "navigationStyle": "custom",

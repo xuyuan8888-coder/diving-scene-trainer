@@ -24,7 +24,8 @@ view, text, scroll-view, textarea, input {
 .page {
   position: relative;
   min-height: 100vh;
-  overflow: hidden;
+  /* 只横向裁切装饰溢出，纵向允许页面正常滚动（小屏/关于页内容超高时不会被切掉） */
+  overflow-x: hidden;
 }
 
 .bg-fixed {

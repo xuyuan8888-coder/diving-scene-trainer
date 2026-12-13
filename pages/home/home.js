@@ -73,10 +73,14 @@ Page({
     wx.navigateTo({ url: '/pages/manage/manage' })
   },
 
+  goAbout () {
+    wx.navigateTo({ url: '/pages/about/about' })
+  },
+
   showDisclaimer () {
     wx.showModal({
       title: '使用说明',
-      content: '本工具用于陆地情景反应训练，帮助建立水下动作的条件反射。\n\n它不能替代正式潜水课程、教练指导和开放水域实操。任何水下操作请以你所受训练的课程标准与教练指令为准。',
+      content: '看到大字提示后，先自己做出动作或说出方案，再点屏幕对照参考说明，自己判断对错。拿不准的标「要复习」，之后专练复习池。\n\n本工具仅用于陆地认知复习，不能替代正式潜水课程、教练指导和开放水域实操。任何水下操作请以你所受训练的课程标准与教练指令为准。',
       showCancel: false,
       confirmText: '我明白'
     })

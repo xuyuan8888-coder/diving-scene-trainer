@@ -210,6 +210,29 @@
   color: #8FB4CC;
 }
 
+.foot-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rpx 0 2rpx;
+}
+
+.foot-link {
+  font-size: 22rpx;
+  color: #6E93AB;
+  letter-spacing: 1rpx;
+  padding: 8rpx 12rpx;
+}
+
+.foot-link-hover {
+  opacity: 0.55;
+}
+
+.foot-sep {
+  font-size: 20rpx;
+  color: #3B566B;
+}
+
 .foot-btn-hover {
   opacity: 0.7;
 }
