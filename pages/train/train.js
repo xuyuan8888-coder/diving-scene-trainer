@@ -200,7 +200,9 @@ Page({
         this.order[j] = t
       }
       idx = 0
-      wx.showToast({ title: '一轮完成 · 顺序已重新随机', icon: 'none' })
+      if (this.order.length > 1) {
+        wx.showToast({ title: '一轮完成 · 顺序已重新随机', icon: 'none' })
+      }
     }
     this.showIndex(idx)
     this.persist()
