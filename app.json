@@ -1,0 +1,20 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/train/train",
+    "pages/manage/manage",
+    "pages/category/category",
+    "pages/edit/edit"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "navigationBarTextStyle": "white",
+    "backgroundTextStyle": "light",
+    "backgroundColor": "#04121F",
+    "backgroundColorTop": "#04121F",
+    "backgroundColorBottom": "#04121F"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

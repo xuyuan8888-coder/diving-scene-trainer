@@ -1,0 +1,75 @@
+<view class="page home">
+  <!-- 背景 -->
+  <view class="bg-fixed home-bg">
+    <view class="light-beam" style="left: -8vw;"></view>
+    <view class="light-beam" style="left: 58vw; animation-delay: 2.4s;"></view>
+    <view class="caustics"></view>
+    <view
+      wx:for="{{bubbles}}"
+      wx:key="id"
+      class="bubble"
+      style="left: {{item.left}}%; width: {{item.size}}rpx; height: {{item.size}}rpx; animation-delay: {{item.delay}}s; animation-duration: {{item.dur}}s; opacity: {{item.opacity}};"
+    ></view>
+    <view class="deep-fade"></view>
+  </view>
+
+  <view class="content" style="padding-top: {{navH}}px;">
+    <!-- 头部 -->
+    <view class="hero fade-up">
+      <view class="hero-kicker">DIVE SCENARIO DRILL</view>
+      <view class="hero-title">潜水场景训练</view>
+      <view class="hero-sub">看到提示 · 先做动作 · 再对答案</view>
+      <view class="hero-meta">
+        <text class="meta-num">{{totalScenes}}</text>
+        <text class="meta-unit">个场景</text>
+        <view class="meta-dot"></view>
+        <text class="meta-num">{{totalDone}}</text>
+        <text class="meta-unit">个已练</text>
+      </view>
+    </view>
+
+    <!-- 分类卡片 -->
+    <view class="grid">
+      <view
+        wx:for="{{list}}"
+        wx:key="id"
+        class="cat-card fade-up"
+        hover-class="cat-card-hover"
+        hover-stay-time="80"
+        data-id="{{item.id}}"
+        bindtap="openCategory"
+        style="animation-delay: {{index * 60 + 80}}ms; background: linear-gradient(158deg, {{item.from}} 0%, {{item.to}} 100%);"
+      >
+        <view class="cat-glow" style="background: radial-gradient(circle at 78% 12%, {{item.accent}}55, transparent 62%);"></view>
+        <view class="cat-head">
+          <text class="cat-emoji">{{item.emoji}}</text>
+          <view wx:if="{{item.review > 0}}" class="cat-badge">{{item.review}} 待复习</view>
+        </view>
+        <view class="cat-name">{{item.name}}</view>
+        <view class="cat-desc">{{item.desc}}</view>
+        <view class="cat-foot">
+          <text class="cat-count">{{item.total}} 场景</text>
+          <text wx:if="{{item.total}}" class="cat-pct">{{item.pct}}%</text>
+          <text wx:else class="cat-pct dim">待添加</text>
+        </view>
+        <view class="cat-bar">
+          <view class="cat-bar-fill" style="width: {{item.pct}}%; background: {{item.accent}};"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部 -->
+    <view class="home-foot">
+      <view class="foot-btn" hover-class="foot-btn-hover" bindtap="goManage">
+        <text class="foot-ico">✎</text>
+        <text>内容管理</text>
+      </view>
+      <view class="foot-btn ghost" hover-class="foot-btn-hover" bindtap="showDisclaimer">
+        <text class="foot-ico">i</text>
+        <text>使用说明</text>
+      </view>
+      <view class="foot-note">仅用于陆地认知训练，不替代正式课程与教练指导</view>
+    </view>
+    <view style="height: {{safeBottom + 40}}px;"></view>
+  </view>
+</view>

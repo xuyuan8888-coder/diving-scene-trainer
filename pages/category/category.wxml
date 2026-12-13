@@ -1,0 +1,91 @@
+<view class="page cat-page" style="padding-top: {{navH}}px;">
+  <view class="bg-fixed">
+    <view class="cat-glow-top"></view>
+    <view
+      wx:for="{{bubbles}}"
+      wx:key="id"
+      class="bubble"
+      style="left: {{item.left}}%; width: {{item.size}}rpx; height: {{item.size}}rpx; animation-delay: {{item.delay}}s; animation-duration: {{item.dur}}s; opacity: {{item.opacity}};"
+    ></view>
+  </view>
+
+  <view class="content cat-wrap">
+    <view class="nav-row">
+      <view class="back" hover-class="back-hover" bindtap="goBack">
+        <text class="back-ico">‹</text>
+      </view>
+      <view class="nav-title">分类管理</view>
+    </view>
+
+    <view class="tip-line">分类就是课程。学员在首页选一个分类，就进入这门课的连续训练。</view>
+
+    <scroll-view scroll-y class="cat-list-v" enhanced show-scrollbar="{{false}}">
+      <view
+        wx:for="{{cats}}"
+        wx:key="id"
+        class="cat-item"
+        style="background: linear-gradient(150deg, {{item.from}} 0%, {{item.to}} 100%);"
+      >
+        <text class="ci-emoji">{{item.emoji}}</text>
+        <view class="ci-main">
+          <view class="ci-name">{{item.name}}</view>
+          <view class="ci-sub">{{item.count}} 个场景</view>
+        </view>
+        <view class="ci-op" hover-class="op-hover" data-id="{{item.id}}" catchtap="openEdit">编辑</view>
+        <view class="ci-op del" hover-class="op-hover" data-id="{{item.id}}" catchtap="remove">删除</view>
+      </view>
+
+      <view wx:if="{{!cats.length}}" class="empty">
+        <text class="empty-emoji">🗂</text>
+        <view>还没有分类，点下面新建一个</view>
+      </view>
+
+      <view style="height: {{safeBottom + 160}}px;"></view>
+    </scroll-view>
+
+    <view class="cat-foot" style="padding-bottom: {{safeBottom + 20}}px;">
+      <view class="btn btn-primary" hover-class="btn-hover" bindtap="openAdd">＋ 新建分类</view>
+    </view>
+  </view>
+
+  <!-- 编辑抽屉 -->
+  <view class="sheet-mask {{editOpen ? 'show' : ''}}" bindtap="closeEdit" catchtouchmove="noop"></view>
+  <view class="sheet edit-sheet {{editOpen ? 'show' : ''}}">
+    <view class="sheet-handle"></view>
+    <view class="sheet-head">
+      <text class="sheet-idx">{{form.id ? '编辑分类' : '新建分类'}}</text>
+      <view class="sheet-close" catchtap="closeEdit">✕</view>
+    </view>
+
+    <view class="f-label">分类名称</view>
+    <input class="f-input" placeholder="例如：沉船专长" placeholder-class="ph" value="{{form.name}}" bindinput="onName" maxlength="16" />
+
+    <view class="f-label">图标</view>
+    <view class="emoji-grid">
+      <view
+        wx:for="{{emojis}}"
+        wx:key="*this"
+        class="emoji-cell {{item === form.emoji ? 'on' : ''}}"
+        data-emoji="{{item}}"
+        bindtap="pickEmoji"
+      >{{item}}</view>
+    </view>
+
+    <view class="f-label">主题配色</view>
+    <view class="theme-row">
+      <view
+        wx:for="{{themes}}"
+        wx:key="name"
+        class="theme-cell {{index === form.themeIndex ? 'on' : ''}}"
+        data-i="{{index}}"
+        bindtap="pickTheme"
+        style="background: linear-gradient(140deg, {{item.from}}, {{item.to}});"
+      >
+        <text class="theme-name">{{item.name}}</text>
+      </view>
+    </view>
+
+    <view class="btn btn-primary save-btn" hover-class="btn-hover" catchtap="save">保存</view>
+    <view style="height: {{safeBottom}}px;"></view>
+  </view>
+</view>

@@ -1,0 +1,229 @@
+.home-bg {
+  background:
+    radial-gradient(ellipse at 50% -10%, #0C3B63 0%, transparent 58%),
+    linear-gradient(180deg, #071B2C 0%, #04121F 46%, #020A12 100%);
+}
+
+.deep-fade {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 26vh;
+  background: linear-gradient(180deg, transparent, rgba(1, 6, 11, 0.9));
+}
+
+/* 头部 */
+.hero {
+  padding: 36rpx 40rpx 30rpx;
+}
+
+.hero-kicker {
+  font-size: 20rpx;
+  letter-spacing: 6rpx;
+  color: rgba(120, 200, 240, 0.65);
+  margin-bottom: 14rpx;
+}
+
+.hero-title {
+  font-size: 62rpx;
+  font-weight: 800;
+  letter-spacing: 4rpx;
+  line-height: 1.15;
+  text-shadow: 0 0 40rpx rgba(80, 200, 255, 0.45);
+}
+
+.hero-sub {
+  margin-top: 14rpx;
+  font-size: 26rpx;
+  color: #8FB4CC;
+  letter-spacing: 1rpx;
+}
+
+.hero-meta {
+  display: flex;
+  align-items: baseline;
+  margin-top: 26rpx;
+}
+
+.meta-num {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #6EDCFF;
+  margin-right: 6rpx;
+}
+
+.meta-unit {
+  font-size: 22rpx;
+  color: #6E93AB;
+  margin-right: 26rpx;
+}
+
+.meta-dot {
+  width: 6rpx;
+  height: 6rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  margin-right: 26rpx;
+}
+
+/* 卡片网格 */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 6rpx 30rpx 0;
+}
+
+.cat-card {
+  position: relative;
+  width: 334rpx;
+  min-height: 316rpx;
+  margin-bottom: 22rpx;
+  padding: 26rpx 24rpx 24rpx;
+  border-radius: 34rpx;
+  overflow: hidden;
+  border: 2rpx solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18rpx 46rpx rgba(0, 0, 0, 0.38), inset 0 2rpx 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.16s ease;
+}
+
+.cat-card-hover {
+  transform: scale(0.965);
+}
+
+.cat-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.9;
+}
+
+.cat-head {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 64rpx;
+}
+
+.cat-emoji {
+  font-size: 46rpx;
+  line-height: 1.2;
+  filter: drop-shadow(0 6rpx 10rpx rgba(0, 0, 0, 0.35));
+}
+
+.cat-badge {
+  font-size: 18rpx;
+  padding: 4rpx 10rpx;
+  border-radius: 12rpx;
+  color: #FFE0B8;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1rpx solid rgba(255, 255, 255, 0.2);
+}
+
+.cat-name {
+  position: relative;
+  margin-top: 14rpx;
+  font-size: 34rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  line-height: 1.25;
+  text-shadow: 0 4rpx 14rpx rgba(0, 0, 0, 0.4);
+}
+
+.cat-desc {
+  position: relative;
+  margin-top: 8rpx;
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+  height: 62rpx;
+  overflow: hidden;
+}
+
+.cat-foot {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 12rpx;
+}
+
+.cat-count {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.78);
+  letter-spacing: 1rpx;
+}
+
+.cat-pct {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.cat-pct.dim {
+  font-weight: 400;
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.cat-bar {
+  position: relative;
+  height: 6rpx;
+  margin-top: 12rpx;
+  border-radius: 6rpx;
+  background: rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+}
+
+.cat-bar-fill {
+  height: 100%;
+  border-radius: 6rpx;
+  transition: width 0.5s ease;
+}
+
+/* 底部 */
+.home-foot {
+  padding: 26rpx 30rpx 10rpx;
+}
+
+.foot-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92rpx;
+  border-radius: 26rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  color: #EAF6FF;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2rpx solid rgba(255, 255, 255, 0.16);
+  margin-bottom: 16rpx;
+}
+
+.foot-btn.ghost {
+  background: transparent;
+  color: #8FB4CC;
+}
+
+.foot-btn-hover {
+  opacity: 0.7;
+}
+
+.foot-ico {
+  margin-right: 12rpx;
+  font-size: 26rpx;
+  opacity: 0.8;
+}
+
+.foot-note {
+  text-align: center;
+  font-size: 20rpx;
+  color: #4E6D82;
+  line-height: 1.7;
+  padding: 12rpx 20rpx 0;
+}

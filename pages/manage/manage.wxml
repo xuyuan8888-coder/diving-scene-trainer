@@ -1,0 +1,137 @@
+<view class="page manage" style="padding-top: {{navH}}px;">
+  <view class="bg-fixed">
+    <view class="mg-glow"></view>
+    <view
+      wx:for="{{bubbles}}"
+      wx:key="id"
+      class="bubble"
+      style="left: {{item.left}}%; width: {{item.size}}rpx; height: {{item.size}}rpx; animation-delay: {{item.delay}}s; animation-duration: {{item.dur}}s; opacity: {{item.opacity}};"
+    ></view>
+  </view>
+
+  <view class="content mg-wrap">
+    <!-- 导航 -->
+    <view class="nav-row">
+      <view class="back" hover-class="back-hover" bindtap="goTrain">
+        <text class="back-ico">‹</text>
+      </view>
+      <view class="nav-title">场景管理</view>
+    </view>
+
+    <!-- 分类切换 -->
+    <scroll-view scroll-x class="cat-scroll" enhanced show-scrollbar="{{false}}">
+      <view class="cat-line">
+        <view
+          wx:for="{{cats}}"
+          wx:key="id"
+          class="cat-pill {{item.id === catId ? 'on' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="pickCat"
+          style="{{item.id === catId ? 'background: linear-gradient(135deg,' + item.from + ',' + item.to + ');' : ''}}"
+        >
+          <text class="pill-emoji">{{item.emoji}}</text>
+          <text class="pill-name">{{item.name}}</text>
+          <text class="pill-count">{{item.count}}</text>
+        </view>
+        <view class="cat-pill add" hover-class="pill-hover" bindtap="goCategory">＋ 分类</view>
+      </view>
+    </scroll-view>
+
+    <!-- 添加 -->
+    <view class="add-row">
+      <input
+        class="add-input"
+        placeholder="输入新场景，如：面镜进水"
+        placeholder-class="ph"
+        value="{{input}}"
+        confirm-type="done"
+        bindinput="onInput"
+        bindconfirm="addOne"
+      />
+      <view class="add-btn {{input ? 'on' : ''}}" hover-class="btn-hover" bindtap="addOne">添加</view>
+    </view>
+
+    <!-- 工具条 -->
+    <view class="tool-row">
+      <view class="tool" hover-class="tool-hover" bindtap="openBulk">批量粘贴</view>
+      <view class="tool" hover-class="tool-hover" bindtap="exportData">导出备份</view>
+      <view class="tool" hover-class="tool-hover" bindtap="openImport">导入备份</view>
+    </view>
+
+    <view class="stat-bar">
+      <text class="stat-strong">{{scenes.length}}</text>
+      <text class="stat-txt">个场景 · {{catName}}</text>
+    </view>
+
+    <!-- 列表 -->
+    <scroll-view scroll-y class="list" enhanced show-scrollbar="{{false}}">
+      <view wx:if="{{!scenes.length}}" class="empty">
+        <text class="empty-emoji">🪸</text>
+        <view>这个分类还是空的</view>
+        <view>上面敲一条，或者「批量粘贴」一次导入多条</view>
+      </view>
+
+      <view wx:for="{{scenes}}" wx:key="id" class="item" style="animation-delay: {{index * 25}}ms;">
+        <text class="item-no">{{item.index}}</text>
+        <view class="item-main">
+          <view class="item-title">{{item.title}}</view>
+          <view class="item-tags">
+            <text wx:if="{{item.hasAnswer}}" class="tag ok">答案已写</text>
+            <text wx:else class="tag todo">答案待补</text>
+            <text wx:if="{{item.tipCount}}" class="tag">{{item.tipCount}} 要点</text>
+          </view>
+        </view>
+        <view class="item-op" hover-class="op-hover" data-id="{{item.id}}" bindtap="editScene">编辑</view>
+        <view class="item-op del" hover-class="op-hover" data-id="{{item.id}}" data-title="{{item.title}}" bindtap="deleteScene">删除</view>
+      </view>
+
+      <view style="height: {{safeBottom + 60}}px;"></view>
+    </scroll-view>
+  </view>
+
+  <!-- 批量粘贴 -->
+  <view class="sheet-mask {{bulkOpen ? 'show' : ''}}" bindtap="closeBulk" catchtouchmove="noop"></view>
+  <view class="sheet pad-sheet {{bulkOpen ? 'show' : ''}}">
+    <view class="sheet-handle"></view>
+    <view class="sheet-head">
+      <text class="sheet-idx">批量添加 · {{catName}}</text>
+      <view class="sheet-close" catchtap="closeBulk">✕</view>
+    </view>
+    <view class="sheet-tip">一行一条，空行自动忽略。一次想加多少都行，没有条数上限。</view>
+    <textarea
+      class="big-ta"
+      placeholder="每行一条，例如：面镜进水"
+      placeholder-class="ph"
+      value="{{bulkText}}"
+      maxlength="-1"
+      bindinput="onBulkInput"
+      auto-height="{{false}}"
+    ></textarea>
+    <view class="btn btn-primary sheet-btn" hover-class="btn-hover" catchtap="saveBulk">添加</view>
+    <view style="height: {{safeBottom}}px;"></view>
+  </view>
+
+  <!-- 导入备份 -->
+  <view class="sheet-mask {{importOpen ? 'show' : ''}}" bindtap="closeImport" catchtouchmove="noop"></view>
+  <view class="sheet pad-sheet {{importOpen ? 'show' : ''}}">
+    <view class="sheet-handle"></view>
+    <view class="sheet-head">
+      <text class="sheet-idx">导入备份</text>
+      <view class="sheet-close" catchtap="closeImport">✕</view>
+    </view>
+    <view class="sheet-tip">粘贴之前「导出备份」得到的 JSON。会覆盖当前全部内容，请先导出留存。</view>
+    <textarea
+      class="big-ta"
+      placeholder='{"v":1,"categories":[...]}'
+      placeholder-class="ph"
+      value="{{importText}}"
+      maxlength="-1"
+      bindinput="onImportInput"
+    ></textarea>
+    <view class="row-2">
+      <view class="btn btn-ghost" hover-class="btn-hover" catchtap="readClipboard">读剪贴板</view>
+      <view class="btn btn-primary" hover-class="btn-hover" catchtap="doImport">导入覆盖</view>
+    </view>
+    <view style="height: {{safeBottom}}px;"></view>
+  </view>
+</view>

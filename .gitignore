@@ -1,0 +1,5 @@
+# 微信开发者工具产生的个人配置
+project.private.config.json
+.DS_Store
+node_modules/
+*.log

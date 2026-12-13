@@ -1,0 +1,295 @@
+/* ============ 全局设计变量 ============ */
+page {
+  --bg: #04121F;
+  --ink: #EAF6FF;
+  --muted: #8FB4CC;
+  --dim: #5E8299;
+  --accent: #38C8F0;
+  --orange: #FF7A2F;
+  --card: rgba(255, 255, 255, 0.06);
+  --line: rgba(255, 255, 255, 0.12);
+  --ok: #35E0A1;
+  --bad: #FF6B6B;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text, scroll-view, textarea, input {
+  box-sizing: border-box;
+}
+
+/* ============ 通用容器 ============ */
+.page {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.bg-fixed {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+}
+
+/* ============ 气泡装饰 ============ */
+.bubble {
+  position: absolute;
+  bottom: -80rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0) 70%);
+  animation-name: bubbleUp;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes bubbleUp {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(28rpx, -118vh, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* 顶部光柱 */
+.light-beam {
+  position: absolute;
+  top: -10%;
+  width: 46vw;
+  height: 120vh;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0));
+  transform: rotate(14deg);
+  filter: blur(6rpx);
+  animation: beamSway 11s ease-in-out infinite;
+}
+
+@keyframes beamSway {
+  0%, 100% { opacity: 0.5; transform: rotate(14deg) translateX(-10rpx); }
+  50% { opacity: 0.85; transform: rotate(10deg) translateX(18rpx); }
+}
+
+/* 水面焦散 */
+.caustics {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 62vh;
+  opacity: 0.35;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(120, 220, 255, 0.35), transparent 55%),
+    radial-gradient(ellipse at 78% 6%, rgba(140, 255, 235, 0.28), transparent 52%),
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.22), transparent 60%);
+  animation: causticShift 9s ease-in-out infinite;
+}
+
+@keyframes causticShift {
+  0%, 100% { opacity: 0.28; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.06); }
+}
+
+/* ============ 文字 ============ */
+.t-title {
+  font-size: 40rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+}
+
+.t-sub {
+  font-size: 24rpx;
+  color: var(--muted);
+  letter-spacing: 1rpx;
+}
+
+.t-label {
+  font-size: 22rpx;
+  color: var(--dim);
+  letter-spacing: 2rpx;
+}
+
+/* ============ 按钮 ============ */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96rpx;
+  border-radius: 28rpx;
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.btn-hover {
+  transform: scale(0.97);
+  opacity: 0.88;
+}
+
+.btn-primary {
+  color: #1A0B00;
+  background: linear-gradient(135deg, #FFB15C, #FF7A2F 62%, #F25C1A);
+  box-shadow: 0 12rpx 34rpx rgba(255, 122, 47, 0.38);
+}
+
+.btn-ghost {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+  border: 2rpx solid rgba(255, 255, 255, 0.22);
+}
+
+.btn-ok {
+  color: #04231A;
+  background: linear-gradient(135deg, #7CF5C6, #35E0A1);
+  box-shadow: 0 10rpx 26rpx rgba(53, 224, 161, 0.32);
+}
+
+.btn-bad {
+  color: #2A0505;
+  background: linear-gradient(135deg, #FFB0B0, #FF6B6B);
+  box-shadow: 0 10rpx 26rpx rgba(255, 107, 107, 0.28);
+}
+
+/* ============ 卡片 ============ */
+.glass {
+  background: rgba(255, 255, 255, 0.06);
+  border: 2rpx solid rgba(255, 255, 255, 0.12);
+  border-radius: 32rpx;
+  backdrop-filter: blur(20rpx);
+}
+
+/* ============ 入场动画 ============ */
+.fade-up {
+  animation: fadeUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translate3d(0, 26rpx, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* 大字逐字入场 */
+.char-in {
+  display: inline-block;
+  animation: charIn 0.46s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+@keyframes charIn {
+  from { opacity: 0; transform: translate3d(0, 40rpx, 0) scale(0.9); filter: blur(6rpx); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+}
+
+/* 漂浮呼吸 */
+.breathe {
+  animation: breathe 4.5s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10rpx, 0); }
+}
+
+/* 点击水波纹 */
+.ripple {
+  position: fixed;
+  z-index: 60;
+  width: 20rpx;
+  height: 20rpx;
+  margin-left: -10rpx;
+  margin-top: -10rpx;
+  border-radius: 50%;
+  border: 3rpx solid rgba(255, 255, 255, 0.55);
+  animation: rippleOut 0.7s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes rippleOut {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(26); opacity: 0; }
+}
+
+/* 底部抽屉 */
+.sheet-mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(2, 8, 14, 0.55);
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.sheet-mask.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  z-index: 91;
+  border-radius: 40rpx 40rpx 0 0;
+  background: linear-gradient(180deg, #0C2338 0%, #071726 100%);
+  border-top: 2rpx solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 -20rpx 60rpx rgba(0, 0, 0, 0.45);
+  transform: translate3d(0, 105%, 0);
+  transition: transform 0.34s cubic-bezier(0.22, 0.9, 0.24, 1);
+}
+
+.sheet.show {
+  transform: translate3d(0, 0, 0);
+}
+
+.sheet-handle {
+  width: 72rpx;
+  height: 8rpx;
+  border-radius: 8rpx;
+  background: rgba(255, 255, 255, 0.24);
+  margin: 18rpx auto 0;
+}
+
+/* ============ 空状态 ============ */
+.empty {
+  text-align: center;
+  padding: 90rpx 40rpx;
+  color: var(--dim);
+  font-size: 26rpx;
+  line-height: 1.9;
+}
+
+.empty-emoji {
+  font-size: 76rpx;
+  display: block;
+  margin-bottom: 16rpx;
+  opacity: 0.75;
+}
+
+/* 隐藏滚动条 */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  color: transparent;
+}

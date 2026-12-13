@@ -1,0 +1,163 @@
+<view
+  class="page train"
+  style="background: linear-gradient(168deg, {{cat.from || '#04121F'}} 0%, {{cat.to || '#071726'}} 100%);"
+>
+  <!-- 背景层 -->
+  <view class="bg-fixed">
+    <view class="train-glow" style="background: radial-gradient(circle at 72% 6%, {{cat.accent || '#38C8F0'}}40, transparent 60%);"></view>
+    <view class="caustics"></view>
+    <view class="light-beam" style="left: -4vw;"></view>
+    <view class="light-beam" style="left: 62vw; animation-delay: 3.1s; opacity: 0.7;"></view>
+    <view
+      wx:for="{{bubbles}}"
+      wx:key="id"
+      class="bubble"
+      style="left: {{item.left}}%; width: {{item.size}}rpx; height: {{item.size}}rpx; animation-delay: {{item.delay}}s; animation-duration: {{item.dur}}s; opacity: {{item.opacity}};"
+    ></view>
+    <view class="train-deep"></view>
+  </view>
+
+  <!-- 点击水波纹 -->
+  <view
+    wx:for="{{ripples}}"
+    wx:key="id"
+    class="ripple"
+    style="left: {{item.x}}px; top: {{item.y}}px;"
+  ></view>
+
+  <view class="content train-content" style="padding-top: {{navH}}px;">
+    <!-- 顶部 -->
+    <view class="nav-row">
+      <view class="back" hover-class="back-hover" bindtap="goHome">
+        <text class="back-ico">‹</text>
+      </view>
+      <view class="chip" hover-class="chip-hover" bindtap="openCatSheet">
+        <text class="chip-emoji">{{cat.emoji || '🐟'}}</text>
+        <text class="chip-name">{{cat.name || '选择分类'}}</text>
+        <text class="chip-caret">▾</text>
+      </view>
+      <view wx:if="{{reviewMode}}" class="mode-tag">复习模式</view>
+    </view>
+
+    <view class="prog-row">
+      <text class="prog-txt">第 <text class="prog-cur">{{idx + 1}}</text> / {{total}}</text>
+      <view wx:if="{{streak > 1}}" class="streak {{burst ? 'streak-boom' : ''}}">连对 {{streak}}</view>
+    </view>
+    <view class="prog-line">
+      <view class="prog-fill" style="width: {{pct}}%; background: {{cat.accent || '#38C8F0'}};"></view>
+    </view>
+
+    <!-- 舞台 -->
+    <view class="stage" bindtap="reveal">
+      <block wx:if="{{empty}}">
+        <view class="empty">
+          <text class="empty-emoji">🫧</text>
+          这个分类还没有场景
+        </view>
+        <view class="stage-cta" catchtap="goManage">去添加场景 →</view>
+      </block>
+
+      <block wx:else>
+        <view class="stage-tip-top">看到提示 → 做出动作 / 说出方案</view>
+        <view class="prompt {{fontCls}} breathe">
+          <text
+            wx:for="{{chars}}"
+            wx:key="i"
+            class="char-in"
+            style="animation-delay: {{item.i * 45}}ms;"
+          >{{item.c}}</text>
+        </view>
+        <view class="stage-hint">
+          <text class="hint-pulse">⌄</text>
+          <text>轻点屏幕，查看正确应对</text>
+        </view>
+      </block>
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="action-bar" style="padding-bottom: {{safeBottom + 18}}px;">
+      <view class="btn btn-primary btn-next" hover-class="btn-hover" bindtap="next">下一题</view>
+      <view class="btn btn-ghost btn-manage" hover-class="btn-hover" bindtap="goManage">管理场景</view>
+      <view class="foot-tip">按顺序出题，循环完所有题后重新随机</view>
+    </view>
+  </view>
+
+  <!-- 答案抽屉 -->
+  <view class="sheet-mask {{answerSheet ? 'show' : ''}}" bindtap="closeAnswer" catchtouchmove="noop"></view>
+  <view class="sheet answer-sheet {{answerSheet ? 'show' : ''}}">
+    <view class="sheet-handle"></view>
+    <view class="sheet-head">
+      <text class="sheet-idx">场景 {{idx + 1}} / {{total}}</text>
+      <view class="sheet-close" catchtap="closeAnswer">✕</view>
+    </view>
+
+    <scroll-view scroll-y class="sheet-body">
+      <view class="ans-title">{{scene.title}}</view>
+
+      <block wx:if="{{scene.answer}}">
+        <view class="ans-label">
+          <text>正确应对</text>
+          <text wx:if="{{scene.draft}}" class="draft-tag">草稿 · 待教练审核</text>
+        </view>
+        <view class="ans-text">{{scene.answer}}</view>
+      </block>
+
+      <block wx:else>
+        <view class="ans-empty">
+          <text class="ans-empty-ico">✎</text>
+          <view class="ans-empty-t">这个场景还没有答案</view>
+          <view class="ans-empty-d">答案文案补充后，这里会显示正确应对步骤。点下方按钮直接补上。</view>
+          <view class="ans-empty-btn" catchtap="goEdit">补充答案</view>
+        </view>
+      </block>
+
+      <block wx:if="{{scene.tips.length}}">
+        <view class="ans-label">要点</view>
+        <view class="tip-list">
+          <view wx:for="{{scene.tips}}" wx:key="*this" class="tip-item">
+            <text class="tip-dot"></text>
+            <text class="tip-t">{{item}}</text>
+          </view>
+        </view>
+      </block>
+
+      <view class="ans-self">对照一下：你做对了吗？</view>
+    </scroll-view>
+
+    <view class="judge-bar" style="padding-bottom: {{safeBottom + 16}}px;">
+      <view class="btn btn-ok judge-btn" hover-class="btn-hover" data-ok="1" catchtap="judge">✓ 我答对了</view>
+      <view class="btn btn-bad judge-btn" hover-class="btn-hover" data-ok="0" catchtap="judge">↻ 要复习</view>
+    </view>
+  </view>
+
+  <!-- 分类切换抽屉 -->
+  <view class="sheet-mask {{catSheet ? 'show' : ''}}" bindtap="closeCatSheet" catchtouchmove="noop"></view>
+  <view class="sheet cat-sheet {{catSheet ? 'show' : ''}}">
+    <view class="sheet-handle"></view>
+    <view class="sheet-head">
+      <text class="sheet-idx">切换分类</text>
+      <view class="sheet-close" catchtap="closeCatSheet">✕</view>
+    </view>
+    <scroll-view scroll-y class="cat-list">
+      <view
+        wx:for="{{cats}}"
+        wx:key="id"
+        class="cat-row {{item.id === cat.id ? 'on' : ''}}"
+        hover-class="cat-row-hover"
+        data-id="{{item.id}}"
+        bindtap="pickCat"
+      >
+        <text class="cat-row-emoji">{{item.emoji}}</text>
+        <view class="cat-row-main">
+          <text class="cat-row-name">{{item.name}}</text>
+          <text class="cat-row-sub">{{item.total}} 场景<text wx:if="{{item.review > 0}}"> · {{item.review}} 待复习</text></text>
+        </view>
+        <text wx:if="{{item.id === cat.id}}" class="cat-row-on">当前</text>
+        <text wx:else class="cat-row-arrow">›</text>
+      </view>
+    </scroll-view>
+    <view class="cat-sheet-foot" style="padding-bottom: {{safeBottom + 16}}px;">
+      <view class="btn btn-ghost" hover-class="btn-hover" catchtap="startReview">只练待复习的场景</view>
+    </view>
+  </view>
+</view>

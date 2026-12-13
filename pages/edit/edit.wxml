@@ -1,0 +1,58 @@
+<view class="page edit-page" style="padding-top: {{navH}}px;">
+  <view class="bg-fixed">
+    <view class="ed-glow"></view>
+  </view>
+
+  <view class="content ed-wrap">
+    <view class="nav-row">
+      <view class="back" hover-class="back-hover" bindtap="goBack">
+        <text class="back-ico">‹</text>
+      </view>
+      <view class="nav-title">{{isNew ? '新增场景' : '编辑场景'}}</view>
+      <view wx:if="{{!isNew}}" class="nav-del" hover-class="op-hover" bindtap="remove">删除</view>
+    </view>
+
+    <scroll-view scroll-y class="ed-scroll" enhanced show-scrollbar="{{false}}">
+      <view class="cat-hint" wx:if="{{catName}}">所属分类 · {{catName}}</view>
+
+      <view class="f-label">场景提示词（学员看到的大字）</view>
+      <input
+        class="f-input"
+        placeholder="例如：面镜进水"
+        placeholder-class="ph"
+        value="{{title}}"
+        maxlength="24"
+        bindinput="onTitle"
+      />
+      <view class="f-hint">尽量短，2–8 个字最有冲击力。像「有问题 / 不舒服」这种带情境的更好。</view>
+
+      <view class="f-label">正确应对（点开屏幕后显示）</view>
+      <textarea
+        class="f-area answer-area"
+        placeholder="写清楚：先做什么、再做什么、为什么"
+        placeholder-class="ph"
+        value="{{answer}}"
+        maxlength="-1"
+        bindinput="onAnswer"
+      ></textarea>
+      <view class="f-count">{{answerLen}} 字</view>
+
+      <view class="f-label">要点（选填，一行一条）</view>
+      <textarea
+        class="f-area tips-area"
+        placeholder="一行一条，例如：不要憋气"
+        placeholder-class="ph"
+        value="{{tipsText}}"
+        maxlength="-1"
+        bindinput="onTips"
+      ></textarea>
+
+      <view class="f-note">内容会保存在本机，不上传服务器。可在「场景管理 → 导出备份」防止换手机丢失。</view>
+      <view style="height: {{safeBottom + 160}}px;"></view>
+    </scroll-view>
+
+    <view class="ed-foot" style="padding-bottom: {{safeBottom + 20}}px;">
+      <view class="btn btn-primary" hover-class="btn-hover" bindtap="save">保存</view>
+    </view>
+  </view>
+</view>

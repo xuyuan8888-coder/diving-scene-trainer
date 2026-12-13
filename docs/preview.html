@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>潜水场景训练 · 界面预览</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #05080C;
+    color: #EAF6FF;
+    font-family: -apple-system, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    padding: 40px 24px 80px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .head { max-width: 1280px; margin: 0 auto 36px; }
+  .head h1 { font-size: 26px; letter-spacing: 2px; font-weight: 800; }
+  .head p { font-size: 13px; color: #6E93AB; margin-top: 10px; line-height: 1.8; }
+  .head .k { color: #6EDCFF; }
+
+  .row {
+    display: flex;
+    gap: 28px;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 1700px;
+    margin: 0 auto;
+  }
+  .col { width: 375px; }
+  .cap {
+    font-size: 12px; color: #6E93AB; letter-spacing: 1px;
+    margin: 0 0 12px 6px;
+  }
+  .phone {
+    position: relative;
+    width: 375px; height: 812px;
+    border-radius: 44px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 0 0 6px #0b0f14;
+    background: #04121F;
+  }
+  .notch {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 104px; height: 26px; border-radius: 16px; background: #05080C; z-index: 60;
+  }
+  .screen { position: absolute; inset: 0; overflow: hidden; }
+
+  /* 气泡 / 光效 */
+  .bg { position: absolute; inset: 0; }
+  .home-bg { background: radial-gradient(ellipse at 50% -10%, #0C3B63 0%, transparent 58%), linear-gradient(180deg, #071B2C 0%, #04121F 46%, #020A12 100%); }
+  .shouyu-bg { background: linear-gradient(168deg, #0A2A55 0%, #1B63B8 100%); }
+  .beam { position: absolute; top: -10%; width: 40%; height: 120%; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.02) 55%, transparent); transform: rotate(14deg); filter: blur(3px); animation: sway 11s ease-in-out infinite; }
+  @keyframes sway { 0%,100% { opacity:.5; transform: rotate(14deg) translateX(-4px);} 50% { opacity:.9; transform: rotate(10deg) translateX(8px);} }
+  .caustics { position: absolute; top:0; left:0; width:100%; height:62%; opacity:.32; background: radial-gradient(ellipse at 20% 0%, rgba(120,220,255,.35), transparent 55%), radial-gradient(ellipse at 78% 6%, rgba(140,255,235,.28), transparent 52%); }
+  .bubble { position: absolute; bottom: -40px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.9), rgba(255,255,255,.12) 55%, transparent 70%); animation: up linear infinite; }
+  @keyframes up { 0% { transform: translate3d(0,0,0) scale(.85); opacity:0 } 12%{opacity:1} 88%{opacity:1} 100% { transform: translate3d(14px,-900px,0) scale(1.15); opacity:0 } }
+  .deep { position: absolute; left:0; bottom:0; width:100%; height:26%; background: linear-gradient(180deg, transparent, rgba(1,6,11,.9)); }
+
+  /* 文本层级 */
+  .kicker { font-size: 10px; letter-spacing: 3px; color: rgba(120,200,240,.65); }
+  .h1 { font-size: 31px; font-weight: 800; letter-spacing: 2px; line-height: 1.15; text-shadow: 0 0 20px rgba(80,200,255,.45); }
+  .sub { font-size: 13px; color: #8FB4CC; margin-top: 7px; letter-spacing: .5px; }
+
+  /* 首页 */
+  .home { position: relative; z-index: 2; padding: 62px 0 0; height: 100%; display: flex; flex-direction: column; }
+  .hero { padding: 18px 20px 14px; }
+  .meta { display: flex; align-items: baseline; margin-top: 13px; }
+  .meta b { font-size: 20px; color: #6EDCFF; margin-right: 3px; }
+  .meta span { font-size: 11px; color: #6E93AB; margin-right: 13px; }
+  .meta i { width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,.25); margin-right: 13px; }
+  .grid { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 3px 15px 0; }
+  .card {
+    position: relative; width: 167px; min-height: 158px; margin-bottom: 11px;
+    padding: 13px 12px 12px; border-radius: 17px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 9px 23px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .card .glow { position: absolute; inset: 0; }
+  .card .emoji { position: relative; font-size: 23px; }
+  .card .badge { position: absolute; right: 0; top: 0; font-size: 9px; padding: 2px 5px; border-radius: 6px; color:#FFE0B8; background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.2); }
+  .card h3 { position: relative; margin-top: 7px; font-size: 17px; font-weight: 800; letter-spacing: .5px; text-shadow: 0 2px 7px rgba(0,0,0,.4); }
+  .card p { position: relative; margin-top: 4px; font-size: 10.5px; line-height: 1.5; color: rgba(255,255,255,.72); height: 31px; overflow: hidden; }
+  .card .foot { position: relative; display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; font-size: 11px; color: rgba(255,255,255,.78); }
+  .card .foot b { font-size: 12px; color: #fff; }
+  .card .bar { position: relative; height: 3px; border-radius: 3px; background: rgba(0,0,0,.32); margin-top: 6px; overflow: hidden; }
+  .card .bar i { display: block; height: 100%; border-radius: 3px; }
+  .home-foot { margin-top: auto; padding: 13px 15px 0; }
+  .foot-btn { height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; letter-spacing: 1px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); margin-bottom: 8px; }
+  .foot-btn.ghost { background: transparent; color: #8FB4CC; }
+  .foot-note { text-align: center; font-size: 10px; color: #4E6D82; line-height: 1.7; padding-bottom: 22px; }
+
+  /* 训练页 */
+  .train { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; padding-top: 54px; }
+  .nav-row { height: 44px; padding: 0 13px; display: flex; align-items: center; }
+  .back { width: 32px; height: 32px; border-radius: 10px; display:flex; align-items:center; justify-content:center; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.14); font-size: 20px; margin-right: 8px; }
+  .chip { height: 32px; padding: 0 11px; border-radius: 10px; display: flex; align-items: center; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); font-size: 13px; font-weight: 700; }
+  .chip small { font-size: 10px; opacity: .7; margin-left: 5px; }
+  .prog-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 15px; font-size: 11px; color: rgba(255,255,255,.62); letter-spacing: 1px; }
+  .prog-row b { font-size: 15px; color: #fff; }
+  .streak { font-size: 10.5px; font-weight: 700; color: #04231A; padding: 3px 8px; border-radius: 7px; background: linear-gradient(135deg, #FFE089, #FFB15C); }
+  .prog-line { height: 3px; margin: 0 15px; border-radius: 3px; background: rgba(0,0,0,.28); }
+  .prog-line i { display: block; height: 100%; width: 61%; border-radius: 3px; background: #63C7FF; }
+  .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 15px; }
+  .stage-top { font-size: 10.5px; color: rgba(255,255,255,.5); letter-spacing: 2px; margin-bottom: 23px; }
+  .big { text-align: center; font-weight: 800; letter-spacing: 2px; line-height: 1.26; text-shadow: 0 6px 22px rgba(0,0,0,.5), 0 0 35px rgba(255,255,255,.16); }
+  .big.xl { font-size: 56px; }
+  .big.lg { font-size: 44px; }
+  .stage-hint { margin-top: 32px; text-align: center; font-size: 11.5px; color: rgba(255,255,255,.62); letter-spacing: 1px; }
+  .stage-hint i { display: block; font-size: 17px; font-style: normal; opacity: .8; margin-bottom: 3px; }
+  .action { padding: 0 15px 26px; }
+  .btn-primary { height: 54px; border-radius: 14px; display:flex; align-items:center; justify-content:center; font-size: 17px; font-weight: 700; color: #1A0B00; background: linear-gradient(135deg,#FFB15C,#FF7A2F 62%,#F25C1A); box-shadow: 0 6px 17px rgba(255,122,47,.38); }
+  .btn-ghost { height: 42px; border-radius: 14px; display:flex; align-items:center; justify-content:center; font-size: 13.5px; font-weight: 600; color:#EAF6FF; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.22); margin-top: 8px; }
+  .foot-tip { text-align: center; font-size: 9.5px; color: rgba(255,255,255,.42); margin-top: 7px; }
+
+  /* 答案抽屉 */
+  .mask { position: absolute; inset: 0; background: rgba(2,8,14,.55); z-index: 40; }
+  .sheet { position: absolute; left: 0; bottom: 0; width: 100%; z-index: 50; border-radius: 20px 20px 0 0; background: linear-gradient(180deg,#0C2338,#071726); border-top: 1px solid rgba(255,255,255,.14); box-shadow: 0 -10px 30px rgba(0,0,0,.45); padding: 0 17px; }
+  .handle { width: 36px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.24); margin: 9px auto 0; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 2px 3px; }
+  .sheet-idx { font-size: 10.5px; color: #6E93AB; letter-spacing: 2px; }
+  .close { width: 28px; height: 28px; border-radius: 50%; display:flex; align-items:center; justify-content:center; font-size: 12px; color:#8FB4CC; background: rgba(255,255,255,.08); }
+  .ans-title { font-size: 23px; font-weight: 800; letter-spacing: 1px; margin: 4px 0 5px; }
+  .ans-label { display: flex; align-items: center; font-size: 10.5px; color: #6E93AB; letter-spacing: 2px; margin: 14px 0 7px; }
+  .draft { margin-left: 7px; font-size: 9px; padding: 2px 5px; border-radius: 4px; color:#FFB86B; background: rgba(255,184,107,.14); letter-spacing: 0; }
+  .ans-text { font-size: 15px; line-height: 1.9; color: #DDEFFC; white-space: pre-wrap; }
+  .ans-self { margin-top: 16px; font-size: 12px; color: #8FB4CC; letter-spacing: 1px; }
+  .judge { display: flex; gap: 9px; padding: 10px 0 6px; margin-top: 10px; border-top: 1px solid rgba(255,255,255,.1); }
+  .judge div { flex: 1; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; }
+  .ok { color: #04231A; background: linear-gradient(135deg,#7CF5C6,#35E0A1); box-shadow: 0 5px 13px rgba(53,224,161,.32); }
+  .bad { color: #2A0505; background: linear-gradient(135deg,#FFB0B0,#FF6B6B); box-shadow: 0 5px 13px rgba(255,107,107,.28); }
+
+  /* 管理页 */
+  .manage { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; padding-top: 54px; background: linear-gradient(180deg,#071B2C 0%,#04121F 40%,#020A12 100%); }
+  .m-glow { position: absolute; inset: 0 0 auto 0; height: 46%; background: radial-gradient(ellipse at 26% -6%, rgba(56,200,240,.24), transparent 62%); }
+  .nav-title { font-size: 18px; font-weight: 800; letter-spacing: 1px; }
+  .pills { display: flex; gap: 6px; padding: 4px 13px 7px; overflow: hidden; }
+  .pill { height: 34px; padding: 0 10px; border-radius: 10px; display: flex; align-items: center; font-size: 12.5px; font-weight: 700; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); white-space: nowrap; }
+  .pill small { font-size: 10px; color: rgba(255,255,255,.55); margin-left: 5px; font-weight: 400; }
+  .pill.on { border-color: rgba(255,255,255,.42); }
+  .add-row { display: flex; padding: 3px 13px 6px; }
+  .add-input { flex: 1; height: 44px; border-radius: 12px; padding: 0 13px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); font-size: 14px; color: #4E6D82; display: flex; align-items: center; }
+  .add-btn { width: 66px; height: 44px; margin-left: 7px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #04231A; background: linear-gradient(135deg,#7CE7FF,#38C8F0); }
+  .tools { display: flex; gap: 6px; padding: 0 13px 5px; }
+  .tool { padding: 7px 11px; border-radius: 8px; font-size: 11px; color: #9FC0D6; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+  .stat { padding: 6px 15px 4px; font-size: 11px; color: #6E93AB; }
+  .stat b { font-size: 16px; color: #6EDCFF; margin-right: 4px; }
+  .list { padding: 0 13px; }
+  .item { display: flex; align-items: center; padding: 11px 10px; border-radius: 13px; background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.1); margin-bottom: 6px; }
+  .item .no { width: 24px; font-size: 12px; font-weight: 800; color: #4E7EA0; }
+  .item .main { flex: 1; min-width: 0; }
+  .item h4 { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .tags { display: flex; gap: 4px; margin-top: 4px; }
+  .tag { font-size: 9px; padding: 2px 5px; border-radius: 4px; color: #9FC0D6; background: rgba(255,255,255,.07); }
+  .tag.ok { color: #5FE3C8; background: rgba(95,227,200,.14); }
+  .tag.todo { color: #FFB86B; background: rgba(255,184,107,.14); }
+  .op { padding: 7px 9px; margin-left: 4px; border-radius: 8px; font-size: 11px; color: #BFDCEE; background: rgba(255,255,255,.09); }
+  .op.del { color: #FF9F9F; background: rgba(255,107,107,.12); }
+
+  /* 层级修正：装饰层压到内容层之下 */
+  .bg, .beam, .caustics, .deep, .bubble, .m-glow, .m-glow { z-index: 0; }
+  .hero, .grid, .home-foot, .nav-row, .prog-row, .prog-line, .stage, .action,
+  .pills, .add-row, .tools, .stat, .list { position: relative; z-index: 2; }
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>潜水场景训练 · 界面预览</h1>
+  <p>与小程序代码同一套配色与字号（375pt 屏宽还原，100rpx = 50px）。<span class="k">4 个关键页面</span>：首页选分类 → 训练页大字提示 → 点开答案自评 → 内容管理。背景气泡、光柱为实时动画。</p>
+</div>
+
+<div class="row">
+  <!-- 1 首页 -->
+  <div class="col">
+    <div class="cap">01 · 首页 / 选分类</div>
+    <div class="phone"><div class="notch"></div>
+      <div class="screen home">
+        <div class="bg home-bg"></div>
+        <div class="beam" style="left:-8%"></div>
+        <div class="beam" style="left:58%;animation-delay:2.4s"></div>
+        <div class="caustics"></div>
+        <div class="bubble" style="left:12%;width:14px;height:14px;animation-duration:11s;opacity:.2"></div>
+        <div class="bubble" style="left:48%;width:22px;height:22px;animation-duration:9s;animation-delay:2s;opacity:.14"></div>
+        <div class="bubble" style="left:78%;width:9px;height:9px;animation-duration:13s;animation-delay:4s;opacity:.26"></div>
+        <div class="deep"></div>
+
+        <div class="hero">
+          <div class="kicker">DIVE SCENARIO DRILL</div>
+          <div class="h1" style="margin-top:7px">潜水场景训练</div>
+          <div class="sub">看到提示 · 先做动作 · 再对答案</div>
+          <div class="meta"><b>99</b><span>个场景</span><i></i><b>12</b><span>个已练</span></div>
+        </div>
+
+        <div class="grid">
+          <div class="card" style="background:linear-gradient(158deg,#0A2A55,#1B63B8)">
+            <div class="glow" style="background:radial-gradient(circle at 78% 12%, rgba(99,199,255,.34), transparent 62%)"></div>
+            <div class="emoji">🤙</div>
+            <h3>手语</h3><p>水下手势信号识别与回应</p>
+            <div class="foot"><span>49 场景</span><b>18%</b></div>
+            <div class="bar"><i style="width:18%;background:#63C7FF"></i></div>
+          </div>
+          <div class="card" style="background:linear-gradient(158deg,#04302F,#0C7A73)">
+            <div class="glow" style="background:radial-gradient(circle at 78% 12%, rgba(95,227,200,.32), transparent 62%)"></div>
+            <div class="emoji">🫧</div>
+            <h3>OW 技巧</h3><p>开放水域基础动作与故障处置</p>
+            <div class="foot"><span>26 场景</span><b>0%</b></div>
+            <div class="bar"><i style="width:2%;background:#5FE3C8"></i></div>
+          </div>
+          <div class="card" style="background:linear-gradient(158deg,#241046,#5B2C86)">
+            <div class="glow" style="background:radial-gradient(circle at 78% 12%, rgba(200,155,255,.32), transparent 62%)"></div>
+            <div class="emoji">🧭</div>
+            <h3>AOW 技巧</h3><p>进阶专长：浮力、导航、气体</p>
+            <div class="foot"><span>10 场景</span><b>0%</b></div>
+            <div class="bar"><i style="width:2%;background:#C89BFF"></i></div>
+          </div>
+          <div class="card" style="background:linear-gradient(158deg,#3A1A05,#9A5A12)">
+            <div class="glow" style="background:radial-gradient(circle at 78% 12%, rgba(255,196,107,.32), transparent 62%)"></div>
+            <div class="emoji">⚡</div>
+            <h3>Elite进阶技巧</h3><p>极限情况下的高阶处置</p>
+            <div class="foot"><span>14 场景</span><b>0%</b></div>
+            <div class="bar"><i style="width:2%;background:#FFC46B"></i></div>
+          </div>
+        </div>
+
+        <div class="home-foot">
+          <div class="foot-btn">✎ 内容管理</div>
+          <div class="foot-btn ghost">i 使用说明</div>
+          <div class="foot-note">仅用于陆地认知训练，不替代正式课程与教练指导</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 训练页 -->
+  <div class="col">
+    <div class="cap">02 · 训练页 / 大字提示</div>
+    <div class="phone"><div class="notch"></div>
+      <div class="screen">
+        <div class="bg shouyu-bg"></div>
+        <div class="beam" style="left:-4%"></div>
+        <div class="beam" style="left:62%;animation-delay:3.1s"></div>
+        <div class="caustics" style="opacity:.22"></div>
+        <div class="bubble" style="left:22%;width:18px;height:18px;animation-duration:10s;opacity:.2"></div>
+        <div class="bubble" style="left:70%;width:11px;height:11px;animation-duration:12s;animation-delay:3s;opacity:.24"></div>
+        <div class="deep"></div>
+
+        <div class="train">
+          <div class="nav-row">
+            <div class="back">‹</div>
+            <div class="chip">🤙 手语 <small>▾</small></div>
+          </div>
+          <div class="prog-row"><span>第 <b>30</b> / 49</span><div class="streak">连对 3</div></div>
+          <div class="prog-line"><i></i></div>
+
+          <div class="stage">
+            <div class="stage-top">看到提示 → 做出动作 / 说出方案</div>
+            <div class="big lg">有问题 /<br>不舒服</div>
+            <div class="stage-hint"><i>⌄</i>轻点屏幕，查看正确应对</div>
+          </div>
+
+          <div class="action">
+            <div class="btn-primary">下一题</div>
+            <div class="btn-ghost">管理场景</div>
+            <div class="foot-tip">按顺序出题，循环完所有题后重新随机</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 答案 -->
+  <div class="col">
+    <div class="cap">03 · 点开后 / 答案 + 自评</div>
+    <div class="phone"><div class="notch"></div>
+      <div class="screen">
+        <div class="bg shouyu-bg"></div>
+        <div class="caustics" style="opacity:.18"></div>
+        <div class="deep"></div>
+        <div class="train">
+          <div class="nav-row">
+            <div class="back">‹</div>
+            <div class="chip">🤙 手语 <small>▾</small></div>
+          </div>
+          <div class="prog-row"><span>第 <b>30</b> / 49</span><div class="streak">连对 3</div></div>
+          <div class="prog-line"><i></i></div>
+          <div class="stage">
+            <div class="stage-top">看到提示 → 做出动作 / 说出方案</div>
+            <div class="big lg">有问题 /<br>不舒服</div>
+          </div>
+        </div>
+        <div class="mask"></div>
+        <div class="sheet">
+          <div class="handle"></div>
+          <div class="sheet-head"><span class="sheet-idx">场景 30 / 49</span><div class="close">✕</div></div>
+          <div class="ans-title">有问题 / 不舒服</div>
+          <div class="ans-label">正确应对<span class="draft">草稿 · 待教练审核</span></div>
+          <div class="ans-text">手势：手掌张开、五指并拢，左右摆动（也可握拳晃动）。
+含义：有问题 / 我不舒服。
+你要做：靠近对方，比「停」，一起缓慢上升到水面评估，不要在水下硬撑。</div>
+          <div class="ans-self">对照一下：你做对了吗？</div>
+          <div class="judge"><div class="ok">✓ 我答对了</div><div class="bad">↻ 要复习</div></div>
+          <div style="height:22px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 管理 -->
+  <div class="col">
+    <div class="cap">04 · 场景管理 / 增删改</div>
+    <div class="phone"><div class="notch"></div>
+      <div class="screen manage">
+        <div class="m-glow"></div>
+        <div class="nav-row"><div class="back">‹</div><div class="nav-title">场景管理</div></div>
+        <div class="pills">
+          <div class="pill on" style="background:linear-gradient(135deg,#0A2A55,#1B63B8)">🤙 手语 <small>49</small></div>
+          <div class="pill">🫧 OW 技巧 <small>26</small></div>
+          <div class="pill">🧭 AOW 技巧 <small>10</small></div>
+          <div class="pill">＋ 分类</div>
+        </div>
+        <div class="add-row">
+          <div class="add-input">输入新场景，如：面镜进水</div>
+          <div class="add-btn">添加</div>
+        </div>
+        <div class="tools"><div class="tool">批量粘贴</div><div class="tool">导出备份</div><div class="tool">导入备份</div></div>
+        <div class="stat"><b>49</b>个场景 · 手语</div>
+        <div class="list">
+          <div class="item"><span class="no">1</span><div class="main"><h4>中止 Cut</h4><div class="tags"><span class="tag todo">答案待补</span></div></div><div class="op">编辑</div><div class="op del">删除</div></div>
+          <div class="item"><span class="no">2</span><div class="main"><h4>并排队形</h4><div class="tags"><span class="tag todo">答案待补</span></div></div><div class="op">编辑</div><div class="op del">删除</div></div>
+          <div class="item"><span class="no">3</span><div class="main"><h4>面对面</h4><div class="tags"><span class="tag todo">答案待补</span></div></div><div class="op">编辑</div><div class="op del">删除</div></div>
+          <div class="item"><span class="no">27</span><div class="main"><h4>过来！</h4><div class="tags"><span class="tag ok">答案已写</span></div></div><div class="op">编辑</div><div class="op del">删除</div></div>
+          <div class="item"><span class="no">28</span><div class="main"><h4>危险！</h4><div class="tags"><span class="tag ok">答案已写</span></div></div><div class="op">编辑</div><div class="op del">删除</div></div>
+          <div class="item"><span class="no">30</span><div class="main"><h4>有问题 / 不舒服</h4><div class="tags"><span class="tag ok">答案已写</span></div></div><div class="op">编辑</div><div class="op del">删除</div></div>
+          <div class="item"><span class="no">31</span><div class="main"><h4>下潜</h4><div class="tags"><span class="tag ok">答案已写</span></div></div><div class="op">编辑</div><div class="op del">删除</div></div>
+          <div class="item"><span class="no">32</span><div class="main"><h4>上升</h4><div class="tags"><span class="tag ok">答案已写</span></div></div><div class="op">编辑</div><div class="op del">删除</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
