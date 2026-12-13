@@ -53,6 +53,17 @@ diving-scene-trainer/
 
 真机预览：开发者工具点「预览」，用微信扫码。建议开启「不校验合法域名」（本项目无网络请求，一般不需要）。
 
+### ⚠️ 关于 GitHub 的 "Secrets detected" 告警（误报，可忽略）
+
+GitHub 的 Secret Scanning 会按 `wx` + 16 位十六进制的模式匹配，把 `project.config.json` 里的 **AppID** 标成 *Tencent WeChat API App ID*。**这是误报**：
+
+- **AppID 是公开标识，不是密钥**。每个小程序的安装包、分享链接里都带着它，任何人可见
+- 只有 AppID 什么都做不了：想上传代码或调接口，还得是该小程序后台的**开发者成员**
+- 真正需要保密的是 **AppSecret**，本仓库（含全部历史提交）**从未出现过 AppSecret、token 或私钥**
+- 这个小程序纯本地运行、不请求服务器，**用不到 AppSecret**
+
+处理方式：Security → Secret scanning → 该条告警 → **Dismiss alert** → 选 *Used in tests* 或 *False positive*。**不要点 "Revoke secret"**（AppID 无法作废，点它没有意义）。
+
 ## 四、内容怎么改
 
 **改名 / 改答案**：训练页 → 点屏幕 → 抽屉里点「补充答案」；或首页 →「内容管理」→ 选分类 → 某条「编辑」。
