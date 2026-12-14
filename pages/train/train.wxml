@@ -94,6 +94,29 @@
     <scroll-view scroll-y class="sheet-body">
       <view class="ans-title">{{scene.title}}</view>
 
+      <!-- 示范动画（有视频时优先展示，文字说明在下方） -->
+      <view wx:if="{{scene.media && answerSheet}}" class="media-wrap">
+        <video
+          id="answerVideo"
+          class="media-video"
+          src="/assets/videos/{{scene.media}}.mp4"
+          autoplay="{{true}}"
+          loop="{{true}}"
+          muted="{{true}}"
+          controls="{{false}}"
+          object-fit="contain"
+          show-center-play-btn="{{false}}"
+          show-fullscreen-btn="{{false}}"
+          show-play-btn="{{false}}"
+          enable-progress-gesture="{{false}}"
+          bindtap="playFull"
+        ></video>
+        <view class="media-cap">
+          <text class="media-dot"></text>
+          <text>示范动作 · 点击放大</text>
+        </view>
+      </view>
+
       <block wx:if="{{scene.answer}}">
         <view class="ans-label">
           <text>正确应对</text>

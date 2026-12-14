@@ -4,7 +4,7 @@
  */
 const seed = require('./seed')
 
-const SEED_VERSION = 3
+const SEED_VERSION = 4
 
 const KEY = {
   cat: 'dst_categories',
@@ -71,8 +71,42 @@ function migrate () {
   // v2 / v3：为内置场景补入答案（只填空的，绝不动用户已写的内容）
   if (from < 3) fillAnswers()
 
+  // v4：新增「技潜 / 洞潜手势」分类，并为内置场景挂上示范动画
+  if (from < 4) {
+    addTechCategory()
+    fillMedia()
+  }
+
   settings.seedVersion = SEED_VERSION
   write(KEY.settings, settings)
+}
+
+// 只在本地还没有这个分类时追加，避免重复
+function addTechCategory () {
+  const catId = 'c_tech'
+  const cats = getCategories()
+  if (cats.some(function (c) { return c.id === catId })) return
+  const src = seed.CATEGORIES.filter(function (c) { return c.id === catId })[0]
+  if (!src) return
+  const maxOrder = cats.reduce(function (m, c) { return Math.max(m, c.order || 0) }, -1)
+  write(KEY.cat, cats.concat([Object.assign({}, src, { order: maxOrder + 1, builtin: true })]))
+  const exists = {}
+  getScenesAll().forEach(function (s) { exists[s.id] = true })
+  const add = seed.SCENES.filter(function (s) { return s.catId === catId && !exists[s.id] })
+  if (add.length) write(KEY.scene, getScenesAll().concat(add))
+}
+
+// 给内置场景补示范动画（只补「从没有过这个字段」的老数据，用户主动解绑的保持空）
+function fillMedia () {
+  const seedMap = {}
+  seed.SCENES.forEach(function (s) { seedMap[s.id] = s })
+  const scenes = getScenesAll().map(function (s) {
+    const src = seedMap[s.id]
+    if (!src || !src.media) return s
+    if (s.media !== undefined && s.media !== null) return s
+    return Object.assign({}, s, { media: src.media })
+  })
+  write(KEY.scene, scenes)
 }
 
 // 把 seed 里新增的答案补进本地存储里还空着的内置场景

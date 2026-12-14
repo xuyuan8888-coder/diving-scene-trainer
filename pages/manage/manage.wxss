@@ -323,3 +323,9 @@
 .row-2 .btn + .btn {
   margin-left: 16rpx;
 }
+
+.tag.media {
+  color: #8FD8FF;
+  background: rgba(99, 199, 255, 0.14);
+  border-color: rgba(99, 199, 255, 0.28);
+}

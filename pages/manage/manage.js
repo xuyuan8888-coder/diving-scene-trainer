@@ -56,6 +56,7 @@ Page({
         title: s.title,
         index: i + 1,
         hasAnswer: !!s.answer,
+        hasMedia: !!s.media,
         draft: !!s.draft,
         tipCount: (s.tips || []).length
       }

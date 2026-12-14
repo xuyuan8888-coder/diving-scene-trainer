@@ -1,5 +1,8 @@
 const store = require('../../utils/store')
 const system = require('../../utils/system')
+const seed = require('../../utils/seed')
+
+const VIDEO_LABELS = ['不绑定动画'].concat(seed.VIDEO_SLUGS)
 
 Page({
   data: {
@@ -12,7 +15,10 @@ Page({
     title: '',
     answer: '',
     tipsText: '',
-    answerLen: 0
+    answerLen: 0,
+    videoLabels: VIDEO_LABELS,
+    videoIdx: 0,
+    media: ''
   },
 
   onLoad (options) {
@@ -25,6 +31,7 @@ Page({
       const s = store.getScene(id)
       if (s) {
         const cat = store.getCategory(s.catId)
+        const vi = s.media ? Math.max(0, seed.VIDEO_SLUGS.indexOf(s.media) + 1) : 0
         this.setData({
           isNew: false,
           id: s.id,
@@ -32,6 +39,8 @@ Page({
           catName: cat ? cat.name : '',
           title: s.title,
           answer: s.answer || '',
+          media: s.media || '',
+          videoIdx: vi,
           tipsText: (s.tips || []).join('\n'),
           answerLen: (s.answer || '').length
         })
@@ -40,6 +49,14 @@ Page({
     }
     const cat = store.getCategory(catId)
     this.setData({ isNew: true, catId: catId, catName: cat ? cat.name : '' })
+  },
+
+  onVideo (e) {
+    const i = Number(e.detail.value) || 0
+    this.setData({
+      videoIdx: i,
+      media: i > 0 ? (seed.VIDEO_SLUGS[i - 1] || '') : ''
+    })
   },
 
   onTitle (e) {
@@ -72,12 +89,13 @@ Page({
         return
       }
       const s = store.addScene(this.data.catId, title)
-      store.updateScene(s.id, { answer: answer, tips: tips })
+      store.updateScene(s.id, { answer: answer, tips: tips, media: this.data.media || '' })
     } else {
       store.updateScene(this.data.id, {
         title: title,
         answer: answer,
         tips: tips,
+        media: this.data.media || '',
         draft: false
       })
     }

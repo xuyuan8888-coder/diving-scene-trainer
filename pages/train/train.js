@@ -141,10 +141,28 @@ Page({
       wx.vibrateShort({ type: 'light', fail: function () {} })
     }
     this.setData({ answerSheet: true })
+    // 抽屉滑上来之后再播放，避免手动档动画卡顿
+    const self2 = this
+    setTimeout(function () {
+      if (self2.data.scene && self2.data.scene.media) {
+        const ctx = wx.createVideoContext('answerVideo', self2)
+        if (ctx && ctx.play) ctx.play()
+      }
+    }, 380)
   },
 
   closeAnswer () {
     this.setData({ answerSheet: false })
+    const ctx = wx.createVideoContext('answerVideo', this)
+    if (ctx && ctx.pause) ctx.pause()
+  },
+
+  // 点视频放大：走原生全屏播放器
+  playFull () {
+    const ctx = wx.createVideoContext('answerVideo', this)
+    if (ctx && ctx.requestFullScreen) {
+      ctx.requestFullScreen({ direction: 90 })
+    }
   },
 
   noop () {},

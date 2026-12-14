@@ -37,6 +37,15 @@
       ></textarea>
       <view class="f-count">{{answerLen}} 字</view>
 
+      <view class="f-label">示范动画（选填）</view>
+      <picker mode="selector" range="{{videoLabels}}" value="{{videoIdx}}" bindchange="onVideo">
+        <view class="f-picker">
+          <text class="pk-txt {{videoIdx > 0 ? 'on' : ''}}">{{videoLabels[videoIdx]}}</text>
+          <text class="pk-caret">▾</text>
+        </view>
+      </picker>
+      <view class="f-hint">绑定后，学员点开答案会先看到这段示范动作，再看下面的文字说明。内置 90 段，够手势类场景用。</view>
+
       <view class="f-label">要点（选填，一行一条）</view>
       <textarea
         class="f-area tips-area"
