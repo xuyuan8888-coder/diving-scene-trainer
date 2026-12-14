@@ -96,7 +96,9 @@
 
       <!-- 示范动画（有视频时优先展示，文字说明在下方） -->
       <view wx:if="{{scene.media && answerSheet}}" class="media-wrap">
+        <view wx:if="{{!videoReady}}" class="media-ph">动画准备中…</view>
         <video
+          wx:if="{{videoReady}}"
           id="answerVideo"
           class="media-video"
           src="/assets/videos/{{scene.media}}.mp4"
@@ -109,11 +111,14 @@
           show-fullscreen-btn="{{false}}"
           show-play-btn="{{false}}"
           enable-progress-gesture="{{false}}"
+          bindplay="onVideoPlay"
+          binderror="onVideoError"
+          bindloadedmetadata="onVideoMeta"
           bindtap="playFull"
         ></video>
-        <view class="media-cap">
+        <view class="media-cap {{videoState === 'error' ? 'error' : ''}}" catchtap="retryVideo">
           <text class="media-dot"></text>
-          <text>示范动作 · 点击放大</text>
+          <text>{{videoTip}}</text>
         </view>
       </view>
 

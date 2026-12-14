@@ -474,9 +474,21 @@
 .media-wrap {
   margin: 14rpx 0 4rpx;
   border-radius: 22rpx;
-  overflow: hidden;
   background: rgba(0, 0, 0, 0.35);
   border: 1rpx solid rgba(255, 255, 255, 0.09);
+}
+
+/* 原生 video 不要放进 overflow:hidden / transform 的容器里，否则真机容易黑屏 */
+.media-ph {
+  height: 380rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  color: #4E7692;
+  letter-spacing: 3rpx;
+  background: #05080C;
+  border-radius: 22rpx 22rpx 0 0;
 }
 
 .media-video {
@@ -484,6 +496,7 @@
   height: 380rpx;
   display: block;
   background: #05080C;
+  border-radius: 22rpx 22rpx 0 0;
 }
 
 .media-cap {
@@ -494,6 +507,10 @@
   font-size: 20rpx;
   color: #6E93AB;
   letter-spacing: 2rpx;
+}
+
+.media-cap.error {
+  color: #FF9AA2;
 }
 
 .media-dot {

@@ -23,7 +23,10 @@ Page({
     bubbles: [],
     ripples: [],
     empty: false,
-    vibrate: true
+    vibrate: true,
+    videoState: '',
+    videoTip: '',
+    videoReady: false
   },
 
   onLoad (options) {
@@ -140,19 +143,67 @@ Page({
     if (this.data.vibrate) {
       wx.vibrateShort({ type: 'light', fail: function () {} })
     }
-    this.setData({ answerSheet: true })
-    // 抽屉滑上来之后再播放，避免手动档动画卡顿
+    this.setData({
+      answerSheet: true,
+      videoReady: false,
+      videoState: '',
+      videoTip: this.data.scene.media ? '动画准备中…' : ''
+    })
+    if (!this.data.scene.media) return
+    // 先把抽屉滑到位（bottom 位移 340ms），再挂载原生 video，
+    // 否则原生组件在动画/离屏状态下容易只显示黑块
     const self2 = this
+    const tryPlay = function () {
+      if (!self2.data.answerSheet || !self2.data.videoReady) return
+      const ctx = wx.createVideoContext('answerVideo', self2)
+      if (ctx && ctx.play) ctx.play()
+    }
     setTimeout(function () {
-      if (self2.data.scene && self2.data.scene.media) {
-        const ctx = wx.createVideoContext('answerVideo', self2)
-        if (ctx && ctx.play) ctx.play()
-      }
-    }, 380)
+      if (!self2.data.answerSheet) return
+      self2.setData({ videoReady: true })
+      setTimeout(tryPlay, 120)
+      setTimeout(tryPlay, 700)
+      setTimeout(tryPlay, 1500)
+    }, 360)
+  },
+
+  onVideoMeta () {
+    // 部分机型 autoplay 不生效，元数据就绪后再补一次 play
+    const ctx = wx.createVideoContext('answerVideo', this)
+    if (ctx && ctx.play) ctx.play()
+  },
+
+  onVideoPlay () {
+    if (this.data.videoState !== 'playing') {
+      this.setData({ videoState: 'playing', videoTip: '示范动作 · 点击放大' })
+    }
+  },
+
+  onVideoError (e) {
+    console.warn('[video] 加载失败', e && e.detail)
+    this.setData({ videoState: 'error', videoTip: '动画没加载出来 · 点这里重试' })
+  },
+
+  retryVideo () {
+    const self = this
+    if (this.data.videoState === 'error') {
+      // 直接重新挂载一次原生组件，比反复 play() 更管用
+      this.setData({ videoReady: false, videoState: '', videoTip: '动画准备中…' })
+      setTimeout(function () {
+        if (!self.data.answerSheet) return
+        self.setData({ videoReady: true })
+        setTimeout(function () {
+          const ctx = wx.createVideoContext('answerVideo', self)
+          if (ctx && ctx.play) ctx.play()
+        }, 150)
+      }, 120)
+      return
+    }
+    this.playFull()
   },
 
   closeAnswer () {
-    this.setData({ answerSheet: false })
+    this.setData({ answerSheet: false, videoReady: false, videoState: '', videoTip: '' })
     const ctx = wx.createVideoContext('answerVideo', this)
     if (ctx && ctx.pause) ctx.pause()
   },
