@@ -1,6 +1,40 @@
 const store = require('../../utils/store')
 const system = require('../../utils/system')
 
+// 改视频资源后把这个版本号 +1，旧缓存自动失效
+const VIDEO_CACHE_VER = 'v2'
+
+// video 组件的 src 真机只认 网络地址 / 本地临时路径 / 云文件ID，
+// 直接写代码包路径 /assets/xx.mp4 在开发者工具能播，真机就是黑屏。
+// 所以先把包内文件拷到用户目录，再用拷出来的路径播。
+function ensureVideoFile (slug) {
+  if (!slug) return ''
+  let fs
+  try { fs = wx.getFileSystemManager() } catch (e) { return '' }
+  const root = (wx.env && wx.env.USER_DATA_PATH) || 'wxfile://usr'
+  const dest = root + '/dv_' + VIDEO_CACHE_VER + '_' + slug + '.mp4'
+  try {
+    fs.accessSync(dest)
+    return dest
+  } catch (e) {}
+  const candidates = ['/assets/videos/' + slug + '.mp4', 'assets/videos/' + slug + '.mp4']
+  for (let i = 0; i < candidates.length; i++) {
+    try {
+      fs.copyFileSync(candidates[i], dest)
+      return dest
+    } catch (e1) {}
+  }
+  for (let i = 0; i < candidates.length; i++) {
+    try {
+      const buf = fs.readFileSync(candidates[i])
+      fs.writeFileSync(dest, buf)
+      return dest
+    } catch (e2) {}
+  }
+  console.warn('[video] 复制包内文件失败', slug)
+  return ''
+}
+
 Page({
   data: {
     navH: 44,
@@ -26,6 +60,8 @@ Page({
     vibrate: true,
     videoState: '',
     videoTip: '',
+    videoErr: '',
+    videoSrc: '',
     videoReady: false
   },
 
@@ -143,13 +179,18 @@ Page({
     if (this.data.vibrate) {
       wx.vibrateShort({ type: 'light', fail: function () {} })
     }
+    this._videoRetries = 0
+    const media = this.data.scene.media
+    const videoSrc = media ? ensureVideoFile(media) : ''
     this.setData({
       answerSheet: true,
       videoReady: false,
+      videoSrc: videoSrc,
       videoState: '',
-      videoTip: this.data.scene.media ? '动画准备中…' : ''
+      videoErr: '',
+      videoTip: media ? (videoSrc ? '动画准备中…' : '动画文件没复制成功 · 点这里重试') : ''
     })
-    if (!this.data.scene.media) return
+    if (!media || !videoSrc) return
     // 先把抽屉滑到位（bottom 位移 340ms），再挂载原生 video，
     // 否则原生组件在动画/离屏状态下容易只显示黑块
     const self2 = this
@@ -174,21 +215,49 @@ Page({
   },
 
   onVideoPlay () {
-    if (this.data.videoState !== 'playing') {
-      this.setData({ videoState: 'playing', videoTip: '示范动作 · 点击放大' })
+    const tip = '示范动作 · 点击放大' + (this.data.videoErr ? ' · 曾报错 ' + this.data.videoErr : '')
+    if (this.data.videoState !== 'playing' || this.data.videoTip !== tip) {
+      this.setData({ videoState: 'playing', videoTip: tip })
     }
   },
 
   onVideoError (e) {
-    console.warn('[video] 加载失败', e && e.detail)
-    this.setData({ videoState: 'error', videoTip: '动画没加载出来 · 点这里重试' })
+    const d = (e && e.detail) || {}
+    console.warn('[video] 加载失败', JSON.stringify(d))
+    const code = d.errCode !== undefined ? d.errCode : (d.errMsg || '')
+    const self = this
+    // 挂载瞬间偶发报错：自动重挂一次
+    if ((this._videoRetries || 0) < 1) {
+      this._videoRetries = 1
+      this.setData({ videoReady: false })
+      setTimeout(function () {
+        if (!self.data.answerSheet) return
+        self.setData({ videoReady: true })
+        setTimeout(function () {
+          const ctx = wx.createVideoContext('answerVideo', self)
+          if (ctx && ctx.play) ctx.play()
+        }, 200)
+      }, 200)
+    }
+    this.setData({
+      videoState: 'error',
+      videoErr: String(code),
+      videoTip: '动画没加载出来' + (code !== '' ? '（' + code + '）' : '') + ' · 点这里重试'
+    })
   },
 
   retryVideo () {
     const self = this
-    if (this.data.videoState === 'error') {
+    if (this.data.videoState === 'error' || !this.data.videoSrc) {
       // 直接重新挂载一次原生组件，比反复 play() 更管用
-      this.setData({ videoReady: false, videoState: '', videoTip: '动画准备中…' })
+      this._videoRetries = 0
+      const media = this.data.scene && this.data.scene.media
+      const videoSrc = media ? ensureVideoFile(media) : ''
+      this.setData({ videoReady: false, videoSrc: videoSrc, videoState: '', videoTip: '动画准备中…', videoErr: '' })
+      if (!videoSrc) {
+        this.setData({ videoState: 'error', videoTip: '动画文件没复制成功 · 点这里重试' })
+        return
+      }
       setTimeout(function () {
         if (!self.data.answerSheet) return
         self.setData({ videoReady: true })
@@ -203,7 +272,7 @@ Page({
   },
 
   closeAnswer () {
-    this.setData({ answerSheet: false, videoReady: false, videoState: '', videoTip: '' })
+    this.setData({ answerSheet: false, videoReady: false, videoState: '', videoTip: '', videoErr: '' })
     const ctx = wx.createVideoContext('answerVideo', this)
     if (ctx && ctx.pause) ctx.pause()
   },

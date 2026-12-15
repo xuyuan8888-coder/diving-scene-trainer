@@ -91,7 +91,8 @@
       <view class="sheet-close" catchtap="closeAnswer">✕</view>
     </view>
 
-    <scroll-view scroll-y class="sheet-body">
+    <!-- 标题和示范动画放在 scroll-view 外面：iOS 同层渲染下 video 被 scroll-view 包住容易只画黑块 -->
+    <view class="sheet-top">
       <view class="ans-title">{{scene.title}}</view>
 
       <!-- 示范动画（有视频时优先展示，文字说明在下方） -->
@@ -101,7 +102,7 @@
           wx:if="{{videoReady}}"
           id="answerVideo"
           class="media-video"
-          src="/assets/videos/{{scene.media}}.mp4"
+          src="{{videoSrc}}"
           autoplay="{{true}}"
           loop="{{true}}"
           muted="{{true}}"
@@ -121,7 +122,9 @@
           <text>{{videoTip}}</text>
         </view>
       </view>
+    </view>
 
+    <scroll-view scroll-y class="sheet-body {{scene.media ? 'short' : ''}}">
       <block wx:if="{{scene.answer}}">
         <view class="ans-label">
           <text>正确应对</text>

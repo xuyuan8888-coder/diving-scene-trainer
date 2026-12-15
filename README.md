@@ -124,7 +124,9 @@ GitHub 的 Secret Scanning 会按 `wx` + 16 位十六进制的模式匹配，把
 3. 去掉音轨（原片无声）、15 fps、宽 320 px、H.264 + faststart
 4. 保留原片的英文动作字幕（少数片段画面边缘仍带）
 
-> 播放实现上有个坑记在这：`<video>` 是原生组件，**父级不能有 `transform` / `translate3d`**，也不能在离屏状态下挂载，否则真机只显示黑块。所以答案抽屉用 `bottom` 做位移动画，视频等抽屉到位后再 `wx:if` 挂上去。
+> **真机黑屏的坑（重要）**：`<video>` 的 `src` 按官方文档只支持「网络路径 / 本地临时路径 / 云文件ID」，**不支持代码包内路径**。写 `/assets/videos/x.mp4` 在开发者工具模拟器里能播，但真机（真机调试、预览、体验版）拿不到文件：`bindplay` 照常触发、`binderror` 报 `MEDIA_ERR_SRC NOT SUPPORTED`，画面永远是黑块。
+> 现在的做法（`pages/train/train.js` 的 `ensureVideoFile`）：点开答案时先把 `/assets/videos/<slug>.mp4` 拷到 `wx.env.USER_DATA_PATH` 缓存一份（`dv_v2_<slug>.mp4`），再把缓存路径喂给 `src`。改过视频资源要把 `VIDEO_CACHE_VER` +1，否则手机会继续用旧缓存。
+> 另外 `video` 是原生组件：抽屉不要用 `transform` 做位移（改成 `bottom`），视频不要放进 `scroll-view`、不要在 video 自身铺背景色，等抽屉到位后再 `wx:if` 挂载。
 
 ⚠️ **使用边界**：裁掉水印**不等于获得授权**。去水印后再公开传播，在著作权上比原样使用风险更高（可能被视为删除权利管理信息）。
 
