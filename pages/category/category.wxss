@@ -1,5 +1,6 @@
 .cat-page {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   background: linear-gradient(180deg, #071B2C 0%, #04121F 40%, #020A12 100%);
 }
 
@@ -15,7 +16,8 @@
 .cat-wrap {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  /* 父级已含导航栏 padding，用 100% 避免底部被挤出屏幕 */
+  height: 100%;
 }
 
 .nav-row {

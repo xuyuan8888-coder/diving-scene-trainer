@@ -1,5 +1,6 @@
 .edit-page {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   background: linear-gradient(180deg, #071B2C 0%, #04121F 42%, #020A12 100%);
 }
 
@@ -15,7 +16,8 @@
 .ed-wrap {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  /* 100% 而不是 100vh：父级已有 padding-top 导航栏，再写 100vh 会把底部保存按钮挤出屏幕 */
+  height: 100%;
 }
 
 .nav-row {
