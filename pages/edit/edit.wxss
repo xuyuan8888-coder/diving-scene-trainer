@@ -174,3 +174,27 @@
   font-size: 22rpx;
   color: #4E6C80;
 }
+
+/* 相册素材操作 */
+.media-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+  margin-top: 16rpx;
+}
+
+.media-btn {
+  padding: 16rpx 24rpx;
+  border-radius: 16rpx;
+  font-size: 23rpx;
+  letter-spacing: 1rpx;
+  color: #A9D8F2;
+  background: rgba(56, 200, 240, 0.12);
+  border: 1rpx solid rgba(56, 200, 240, 0.3);
+}
+
+.media-btn.danger {
+  color: #FFB0B0;
+  background: rgba(255, 107, 107, 0.1);
+  border-color: rgba(255, 107, 107, 0.28);
+}

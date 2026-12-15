@@ -35,6 +35,28 @@ function ensureVideoFile (slug) {
   return ''
 }
 
+// 解析场景素材：内置动画 slug / 本机相册图片或视频（local:文件名）
+const VIDEO_EXT = ['mp4', 'mov', 'm4v', '3gp', 'webm']
+
+function resolveMedia (media) {
+  if (!media) return { kind: '', src: '', missing: false }
+  if (typeof media === 'string' && media.indexOf('local:') === 0) {
+    const name = media.slice(6)
+    const ext = (name.match(/\.([a-zA-Z0-9]+)$/) || ['', ''])[1].toLowerCase()
+    const kind = VIDEO_EXT.indexOf(ext) > -1 ? 'video' : 'image'
+    const root = (wx.env && wx.env.USER_DATA_PATH) || 'wxfile://usr'
+    const p = root + '/' + name
+    try {
+      wx.getFileSystemManager().accessSync(p)
+      return { kind: kind, src: p, missing: false }
+    } catch (e) {
+      return { kind: kind, src: '', missing: true }
+    }
+  }
+  const src = ensureVideoFile(media)
+  return { kind: 'video', src: src, missing: !src }
+}
+
 Page({
   data: {
     navH: 44,
@@ -62,7 +84,8 @@ Page({
     videoTip: '',
     videoErr: '',
     videoSrc: '',
-    videoReady: false
+    videoReady: false,
+    mediaKind: ''
   },
 
   onLoad (options) {
@@ -181,16 +204,27 @@ Page({
     }
     this._videoRetries = 0
     const media = this.data.scene.media
-    const videoSrc = media ? ensureVideoFile(media) : ''
+    const info = media ? resolveMedia(media) : null
+    const kind = info ? info.kind : ''
+    const src = info ? info.src : ''
     this.setData({
       answerSheet: true,
       videoReady: false,
-      videoSrc: videoSrc,
+      mediaKind: kind,
+      videoSrc: src,
       videoState: '',
       videoErr: '',
-      videoTip: media ? (videoSrc ? '动画准备中…' : '动画文件没复制成功 · 点这里重试') : ''
+      videoTip: media ? (src ? (kind === 'image' ? '示范图片 · 点击放大' : '动画准备中…') : '素材文件不见了 · 点这里重试') : ''
     })
-    if (!media || !videoSrc) return
+    if (!media || !src) return
+    if (kind === 'image') {
+      // 图片不是原生组件，等抽屉滑到位后直接挂上即可
+      const selfImg = this
+      setTimeout(function () {
+        if (selfImg.data.answerSheet) selfImg.setData({ videoReady: true })
+      }, 220)
+      return
+    }
     // 先把抽屉滑到位（bottom 位移 340ms），再挂载原生 video，
     // 否则原生组件在动画/离屏状态下容易只显示黑块
     const self2 = this
@@ -249,18 +283,22 @@ Page({
   retryVideo () {
     const self = this
     if (this.data.videoState === 'error' || !this.data.videoSrc) {
-      // 直接重新挂载一次原生组件，比反复 play() 更管用
+      // 直接重新解析/挂载一次，比反复 play() 更管用
       this._videoRetries = 0
       const media = this.data.scene && this.data.scene.media
-      const videoSrc = media ? ensureVideoFile(media) : ''
-      this.setData({ videoReady: false, videoSrc: videoSrc, videoState: '', videoTip: '动画准备中…', videoErr: '' })
-      if (!videoSrc) {
-        this.setData({ videoState: 'error', videoTip: '动画文件没复制成功 · 点这里重试' })
+      const info = media ? resolveMedia(media) : { kind: '', src: '' }
+      const kind = info.kind
+      const src = info.src
+      const tip = src ? (kind === 'image' ? '示范图片 · 点击放大' : '动画准备中…') : '素材文件不见了 · 点这里重试'
+      this.setData({ videoReady: false, mediaKind: kind, videoSrc: src, videoState: '', videoTip: tip, videoErr: '' })
+      if (!src) {
+        this.setData({ videoState: 'error', videoTip: '素材文件不见了 · 点这里重试' })
         return
       }
       setTimeout(function () {
         if (!self.data.answerSheet) return
         self.setData({ videoReady: true })
+        if (kind !== 'video') return
         setTimeout(function () {
           const ctx = wx.createVideoContext('answerVideo', self)
           if (ctx && ctx.play) ctx.play()
@@ -272,13 +310,17 @@ Page({
   },
 
   closeAnswer () {
-    this.setData({ answerSheet: false, videoReady: false, videoState: '', videoTip: '', videoErr: '' })
+    this.setData({ answerSheet: false, videoReady: false, videoState: '', videoTip: '', videoErr: '', mediaKind: '' })
     const ctx = wx.createVideoContext('answerVideo', this)
     if (ctx && ctx.pause) ctx.pause()
   },
 
-  // 点视频放大：走原生全屏播放器
+  // 点视频放大：走原生全屏播放器；点图片：走系统预览
   playFull () {
+    if (this.data.mediaKind === 'image') {
+      if (this.data.videoSrc) wx.previewImage({ urls: [this.data.videoSrc], current: this.data.videoSrc })
+      return
+    }
     const ctx = wx.createVideoContext('answerVideo', this)
     if (ctx && ctx.requestFullScreen) {
       ctx.requestFullScreen({ direction: 90 })

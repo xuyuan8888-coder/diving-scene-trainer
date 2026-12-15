@@ -37,14 +37,19 @@
       ></textarea>
       <view class="f-count">{{answerLen}} 字</view>
 
-      <view class="f-label">示范动画（选填）</view>
+      <view class="f-label">示范动画 / 图片（选填）</view>
       <picker mode="selector" range="{{videoLabels}}" value="{{videoIdx}}" bindchange="onVideo">
         <view class="f-picker">
-          <text class="pk-txt {{videoIdx > 0 ? 'on' : ''}}">{{videoLabels[videoIdx]}}</text>
+          <text class="pk-txt {{media ? 'on' : ''}}">{{pickerText}}</text>
           <text class="pk-caret">▾</text>
         </view>
       </picker>
-      <view class="f-hint">绑定后，学员点开答案会先看到这段示范动作，再看下面的文字说明。内置 90 段，够手势类场景用。</view>
+      <view class="media-actions">
+        <view class="media-btn" hover-class="btn-hover" bindtap="chooseImage">从相册选图片</view>
+        <view class="media-btn" hover-class="btn-hover" bindtap="chooseVideo">从相册选视频</view>
+        <view wx:if="{{media}}" class="media-btn danger" hover-class="btn-hover" bindtap="clearMedia">清除素材</view>
+      </view>
+      <view class="f-hint">当前：{{mediaLabel}}。绑定后学员点开答案先看到素材，再看文字。相册素材只存在这台手机，不用改代码也不用重新上传；选「不绑定动画」或点「清除素材」就只显示文字答案。</view>
 
       <view class="f-label">要点（选填，一行一条）</view>
       <textarea
@@ -56,7 +61,7 @@
         bindinput="onTips"
       ></textarea>
 
-      <view class="f-note">内容会保存在本机，不上传服务器。可在「场景管理 → 导出备份」防止换手机丢失。</view>
+      <view class="f-note">内容会保存在本机，不上传服务器。相册选的图片/视频只存在这台手机，不随「导出备份」迁移，换手机后需重新选择。可在「场景管理 → 导出备份」防止文字内容丢失。</view>
       <view style="height: {{safeBottom + 160}}px;"></view>
     </scroll-view>
 

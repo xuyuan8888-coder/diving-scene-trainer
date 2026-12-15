@@ -97,9 +97,9 @@
 
       <!-- 示范动画（有视频时优先展示，文字说明在下方） -->
       <view wx:if="{{scene.media && answerSheet}}" class="media-wrap">
-        <view wx:if="{{!videoReady}}" class="media-ph">动画准备中…</view>
+        <view wx:if="{{!videoReady}}" class="media-ph">{{mediaKind === 'image' ? '图片加载中…' : '动画准备中…'}}</view>
         <video
-          wx:if="{{videoReady}}"
+          wx:if="{{videoReady && mediaKind === 'video'}}"
           id="answerVideo"
           class="media-video"
           src="{{videoSrc}}"
@@ -117,6 +117,13 @@
           bindloadedmetadata="onVideoMeta"
           bindtap="playFull"
         ></video>
+        <image
+          wx:if="{{videoReady && mediaKind === 'image'}}"
+          class="media-image"
+          src="{{videoSrc}}"
+          mode="aspectFit"
+          bindtap="playFull"
+        ></image>
         <view class="media-cap {{videoState === 'error' ? 'error' : ''}}" catchtap="retryVideo">
           <text class="media-dot"></text>
           <text>{{videoTip}}</text>
